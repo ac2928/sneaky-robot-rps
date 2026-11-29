@@ -5,7 +5,7 @@ import re
 import pytest
 
 from app import create_app
-from app.rules import STRATEGIES, sneaky_robot
+from app.rules import STRATEGIES, sneaky_guess, sneaky_robot
 
 PASSWORD = "made-up-sneaky-42"
 
@@ -83,3 +83,40 @@ def test_sneaky_robot_never_sees_my_current_move(client):
     second = play(client, "paper")
     assert second["bot_move"] == "rock"
     assert second["outcome"] == "win"
+
+
+# ---- Peer issue #2 / design option B: the robot reveals its guess after each round ----
+
+
+@pytest.mark.parametrize(
+    "history,expected",
+    [
+        ([], None),  # no history: no guess
+        (["rock"], None),  # no pattern yet: no guess
+        (["rock", "paper", "rock"], "paper"),  # after rock I played paper
+        (["paper", "scissors", "paper"], "scissors"),
+    ],
+)
+def test_sneaky_guess(history, expected):
+    assert sneaky_guess(history) == expected
+
+
+def result_page(client, move):
+    """Play one Sneaky Robot round and return its result page."""
+    response = post(client, "/rounds", {"bot": "sneaky-robot"}, follow=False)
+    round_id = int(response.headers["Location"].split("/")[-1])
+    return post(client, f"/rounds/{round_id}/move", {"move": move}).data
+
+
+def test_result_page_reveals_the_robots_guess(client):
+    post(
+        client,
+        "/register",
+        {"username": "reveal_tester", "display_name": "Tester", "password": PASSWORD},
+        "/register",
+    )
+    assert b"No pattern yet" in result_page(client, "rock")
+    result_page(client, "paper")
+    result_page(client, "rock")
+    # Past moves: rock, paper, rock. After rock I played paper, so it guessed paper.
+    assert b"I guessed you would play paper" in result_page(client, "paper")

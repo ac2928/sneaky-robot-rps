@@ -1,7 +1,7 @@
 from flask import Blueprint, abort, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from .db import get_db
-from .rules import BOT_NAMES, MOVES, STRATEGIES, outcome
+from .rules import BOT_NAMES, MOVES, STRATEGIES, outcome, sneaky_guess
 
 bp = Blueprint("game", __name__)
 
@@ -66,7 +66,22 @@ def new_round():
 @login_required
 def arena(round_id):
     row = owned_round(round_id)
-    return render_template("arena.jinja", game=row, bot_name=BOT_NAMES[row["bot"]])
+    guess = None
+    if row["bot"] == "sneaky-robot" and row["outcome"]:
+        # Rebuild the moves from rounds before this one, so the page shows the
+        # same guess the robot made when it chose its move.
+        earlier = (
+            get_db()
+            .execute(
+                "SELECT player_move FROM rounds WHERE user_id=? AND id<? AND outcome IS NOT NULL ORDER BY id",
+                (current_user.id, round_id),
+            )
+            .fetchall()
+        )
+        guess = sneaky_guess([r["player_move"] for r in earlier])
+    return render_template(
+        "arena.jinja", game=row, bot_name=BOT_NAMES[row["bot"]], guess=guess
+    )
 
 
 @bp.post("/rounds/<int:round_id>/move")

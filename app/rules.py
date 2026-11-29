@@ -33,20 +33,26 @@ def habit_reader(history):
     return counter_move(frequent)
 
 
-def sneaky_robot(history):
-    """My robot: guess what I usually play right after my last move, then beat it.
+def sneaky_guess(history):
+    """The move Sneaky Robot predicts I'll play next, or None if there's no pattern yet.
 
+    It looks at what I played right after my last move in earlier rounds.
     Only earlier, completed rounds are supplied, never the current move.
-    No history or no pattern yet: play rock. Ties use MOVES order.
+    Ties use MOVES order.
     """
     if not history:
-        return "rock"
+        return None
     last = history[-1]
     followers = Counter(nxt for prev, nxt in zip(history, history[1:]) if prev == last)
     if not followers:
-        return "rock"
-    guess = max(MOVES, key=lambda move: followers[move])
-    return counter_move(guess)
+        return None
+    return max(MOVES, key=lambda move: followers[move])
+
+
+def sneaky_robot(history):
+    """My robot: beat the move it guesses I'll play. No guess yet: play rock."""
+    guess = sneaky_guess(history)
+    return counter_move(guess) if guess else "rock"
 
 
 STRATEGIES = {
