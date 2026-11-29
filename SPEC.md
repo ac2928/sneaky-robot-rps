@@ -167,3 +167,38 @@ In my 3 browser rounds the robot played rock every time. That's correct by my ru
 ### Help received
 - Course Bot Lab: accounts, saving, dashboard and 30 tests.
 - Claude explained steps and drafted code; I decided the robot's expected moves, ran every check myself, and fixed the failures.
+
+## 3 Integrated Build
+
+**Repo:** https://github.com/ac2928/sneaky-robot-rps · **Research:** [RESEARCH.md](RESEARCH.md) · **Career research:** https://ac2928.github.io/portfolio/research.html
+**Peer issue:** https://github.com/ac2928/sneaky-robot-rps/issues/2 · **Change:** https://github.com/ac2928/sneaky-robot-rps/pull/3 · **Robot tests:** [tests/test_sneaky.py](tests/test_sneaky.py)
+Runs locally (`ARENA_PORT=8080 sh run.sh`); not hosted online (see tradeoffs in RESEARCH.md).
+
+### What works end to end
+Sign up / sign in → play Sneaky Robot → result saved on the server → private dashboard history (wins/losses/ties + recent rounds) → Account page to change display name and password → sign out.
+
+### Changed
+- **Peer review (classmate, issue #2)** suggested power cards, including seeing the robot's prediction. I built that piece: after each round the robot says *"I guessed you would play ___, so I played ___"* (or *"No pattern yet"*). Tests written first; PR #3.
+- Decision: the "4th item that beats anything" and "second chance" cards would change the game rules and how results are saved, so they stay as later ideas.
+- Added RESEARCH.md (sources + dates checked) and README links.
+
+### Design / AI experiment outcome
+- **Design:** chose **B (robot reveals its guess)** over A (calm explainer). Peer feedback showed players want to see the robot's thinking, and it fits my "sneaky" theme.
+- **Pattern:** Strategy held up. Splitting the robot into `sneaky_guess` + `sneaky_robot` let me show the guess without changing how the robot plays.
+- **AI:** I expected the AI might let the robot see my current move. My test proves it only uses earlier rounds, and the page rebuilds the same guess from rounds before that one.
+
+### Checked
+| Check | How | Result |
+|---|---|---|
+| Wrong password | Browser | "Username or password was not recognized. Try again." |
+| Change display name + password | Browser (Account page) | New name on dashboard; signed in with the new password |
+| Second user's access | Browser: opened my round's address from a second account | "Not found" |
+| Same result saved twice | Browser: refreshed a result page | Dashboard count stayed the same |
+| Expired session | Bot Lab test `test_expired_server_session_denied` | Passes (not tried in the browser) |
+| Robot reveals its guess | Browser + `test_result_page_reveals_the_robots_guess` | Showed "I guessed you would play rock, so I played paper." |
+| All tests / Black / Pylint / CI | Local + GitHub Actions | 42 passed, clean, 10/10, green |
+
+**Not checked yet:** the reviewer retrying the change (screenshot shared in issue #2), Playwright browser tests.
+
+### Next
+Get the reviewer's retry and close issue #2; for Review 4, have a classmate run the game and try one task, then fix what they find.
