@@ -198,7 +198,7 @@ Sign up / sign in → play Sneaky Robot → result saved on the server → priva
 | Robot reveals its guess | Browser + `test_result_page_reveals_the_robots_guess` | Showed "I guessed you would play rock, so I played paper." |
 | All tests / Black / Pylint / CI | Local + GitHub Actions | 42 passed, clean, 10/10, green |
 
-**Not checked yet:** the reviewer retrying the change (screenshot shared in issue #2), Playwright browser tests.
+**Reviewer re-check:** the classmate reviewed the screenshot and confirmed the robot's guess message makes sense; issue #2 closed. **Not checked yet:** Playwright browser tests.
 
 ### Next
-Get the reviewer's retry and close issue #2; for Review 4, have a classmate run the game and try one task, then fix what they find.
+For Review 4, have a classmate run the game and try one task, then fix what they find.
