@@ -10,7 +10,7 @@
 - **Stack:** Python 3.12 + Flask + SQLite + Flask-Login, tested with pytest. Same language and test tools I used for RPS-001, and the course's Bot Lab example uses this stack with working accounts and saved scores, so I can build on a checked foundation and focus on the sneaky robot.
 - **Deferred:** public leaderboard, multiplayer, email/password reset, online hosting.
 - **Repository:** https://github.com/ac2928/sneaky-robot-rps
-- **Current stage:** Review 2 (First slice). Built on the course Bot Lab foundation; added my Sneaky Robot. Checks run: 37 tests, Black, Pylint and CI pass; browser walkthrough done (see section 2).
+- **Current stage:** Review 4 (Improve and hand off). Full journey works; 42 tests, Black, Pylint and CI pass. Waiting on a classmate's review for the final fix and retest (see section 4).
 
 ## 1 · Plan
 
@@ -202,3 +202,37 @@ Sign up / sign in → play Sneaky Robot → result saved on the server → priva
 
 ### Next
 For Review 4, have a classmate run the game and try one task, then fix what they find.
+
+## 4 Improve and Hand Off
+
+**Selected revision:** `main` · **Setup:** [README.md](README.md): `sh setup.sh`, then `ARENA_PORT=8080 sh run.sh`, open http://127.0.0.1:8080
+**Task given to classmates (Dec 5, class review post):** sign up, play a few rounds, sign out, sign back in, check your saved results, then open an issue with what you tried, anything confusing, and one thing to change.
+
+### Real peer review
+- **Issue:** Pending. Waiting on a classmate.
+- **Change:** Pending.
+- **Retest:** Pending.
+
+### Checks
+| Check | How | Result |
+|---|---|---|
+| Automated tests | `pytest` | 42 passed |
+| Formatting / lint | Black, Pylint | Clean, 10/10 |
+| CI | GitHub Actions on `main` | Passing |
+| Full journey | Browser: sign up → play → sign out → sign in → saved results | Pass (section 3) |
+| Private data | Browser: second account opened my round's address | "Not found" (section 3) |
+
+### Still needs work
+- Runs locally only; not hosted online (see RESEARCH.md).
+- No Playwright browser tests yet.
+- The "4th item" and "second chance" power cards from issue #2 are deferred, because they would change the rules and how results are saved.
+
+### AI learning note
+- **What helped:** writing tests first. The tests caught that the database only allowed the original robots, and they prove the robot never sees my current move.
+- **What I changed myself:** I split the robot into `sneaky_guess` and `sneaky_robot`, so showing its guess didn't change how it plays.
+- **Next time:** before coding, ask the AI to list every place a new feature must be added (rules, database, pages), then check each one with a test.
+
+### Help received
+- Course Bot Lab as the starting foundation.
+- AI (Claude) helped draft code, tests and this record. I ran every check myself.
+- Classmate review in issue #2 (Review 3).
